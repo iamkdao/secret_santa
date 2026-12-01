@@ -31,3 +31,12 @@ dist-ssr
 
 # typescript
 *.tsbuildinfo
+node_modules/
+dist/
+.env
+
+# Agent skills
+.agents
+.claude
+.cursor
+.devin

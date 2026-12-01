@@ -1,0 +1,72 @@
+// use prisma-8
+
+model User {
+  id           ObjectId @id @map("_id")
+  username     String   @unique
+  name         String
+  dob          Date
+  passwordHash String
+  isAdmin      Boolean
+  wishlist     Wishlist?
+  posts        Post[]
+
+  @@map("users")
+}
+
+model Wishlist {
+  id          ObjectId       @id @map("_id")
+  userId      ObjectId       @unique
+  user        User           @relation(fields: [userId], references: [id])
+  budgetCents Int
+  items       WishlistItem[]
+
+  @@map("wishlists")
+}
+
+model WishlistItem {
+  id         ObjectId @id @map("_id")
+  wishlistId ObjectId
+  wishlist   Wishlist @relation(fields: [wishlistId], references: [id])
+  name       String
+  priceCents Int
+  link       String?
+  imageKey   String?
+  image      Bytes?
+  imageType  String?
+
+  @@index([wishlistId])
+  @@map("wishlistItems")
+}
+
+model Post {
+  id        ObjectId @id @map("_id")
+  userId    ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  content   String?
+  imageKey  String?
+  image     Bytes?
+  imageType String?
+  createdAt DateTime @onCreate(now())
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+  @@map("posts")
+}
+
+model EventSettings {
+  id              String    @id @map("_id")
+  wheelOpensAt    DateTime?
+  feedReleasesAt  DateTime?
+  rosterLocked    Boolean
+  writeVersion    Int
+
+  @@map("eventSettings")
+}
+
+model DrawResult {
+  id          ObjectId @id @map("_id")
+  userId      ObjectId @unique
+  recipientId ObjectId @unique
+
+  @@map("drawResults")
+}

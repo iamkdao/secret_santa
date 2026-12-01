@@ -1,5 +1,5 @@
 {
-  "name": "frontend",
+  "name": "Secret_MF_Santa",
   "version": "0.0.1",
   "private": true,
   "scripts": {
@@ -7,11 +7,16 @@
     "dev": "turbo dev",
     "lint": "turbo lint",
     "format": "turbo format",
-    "typecheck": "turbo typecheck"
+    "typecheck": "turbo typecheck",
+    "contract:emit": "prisma contract emit",
+    "postinstall": "npm run contract:emit"
   },
   "devDependencies": {
+    "@prisma/cli-engine": "^0.10.4",
+    "@types/node": "^26.6.10",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "prisma": "^8.0.0-rc.35",
     "turbo": "^2.11.11",
     "typescript": "~6.0.2"
   },
@@ -22,5 +27,10 @@
   "workspaces": [
     "apps/*",
     "packages/*"
-  ]
+  ],
+  "dependencies": {
+    "@prisma/orm-mongo": "^8.0.0-rc.25",
+    "dotenv": "^18.0.10",
+    "mongodb": "^7.9.1"
+  }
 }
