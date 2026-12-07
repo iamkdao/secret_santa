@@ -29,8 +29,8 @@ export function username(value: unknown) {
 }
 
 function passwordInput(value: unknown) {
-  requireValue(typeof value === "string" && value.length >= 8 && value.length <= 256,
-    "Password must contain 8 to 256 characters")
+  requireValue(typeof value === "string" && value.length > 0,
+    "Password is required")
   return value
 }
 

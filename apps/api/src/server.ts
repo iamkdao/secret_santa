@@ -18,8 +18,8 @@ function sendImage(res: ServerResponse, attachment: ImageFields | null) {
 }
 
 export function handler(db: Store) {
-  const loginAttempts = new Map<string, number>()
-  let loginWindow = 0
+  const authAttempts = new Map<string, number>()
+  let authWindow = 0
 
   return async (req: IncomingMessage, res: ServerResponse) => {
     res.setHeader("Cache-Control", "no-store")
@@ -46,17 +46,22 @@ export function handler(db: Store) {
       }
 
       if (method === "GET" && path === "/api/health") return json(res, { ok: true })
-      if (method === "POST" && path === "/api/login") {
+      if (method === "POST" && (path === "/api/login" || path === "/api/register")) {
         const now = Date.now()
-        if (now >= loginWindow) {
-          loginAttempts.clear()
-          loginWindow = now + 60_000
+        if (now >= authWindow) {
+          authAttempts.clear()
+          authWindow = now + 60_000
         }
         const ip = req.socket.remoteAddress ?? ""
-        const attempts = loginAttempts.get(ip) ?? 0
-        requireValue(attempts < 30 && (attempts > 0 || loginAttempts.size < 1000), "Try again in a minute", 429)
-        loginAttempts.set(ip, attempts + 1)
-        return json(res, await login(db, res, await payload(req)))
+        const attempts = authAttempts.get(ip) ?? 0
+        requireValue(attempts < 30 && (attempts > 0 || authAttempts.size < 1000), "Try again in a minute", 429)
+        authAttempts.set(ip, attempts + 1)
+        const body = await payload(req)
+        if (path === "/api/login") return json(res, await login(db, res, body))
+
+        const user = await newUser(body)
+        await db.write(session => addUser(db, session, user, body.budgetCents ?? 0))
+        return json(res, publicUser(user), 201)
       }
       if (method === "POST" && path === "/api/logout") {
         logout(res)

@@ -1,19 +1,37 @@
-import { Button } from "@workspace/ui/components/button"
+import { Gift } from "lucide-react"
+import { BrowserRouter, Outlet, Route, Routes } from "react-router"
+import { DrawPage } from "./draw/DrawPage"
+import { WishListPage } from "./wishlist/WishListPage"
+import { HomePage } from "./home/HomePage"
+import { SocialsPage } from "./socials/SocialsPage"
+import { LoginPage } from "./login/LoginPage"
+import { RegisterPage } from "./register/RegisterPage"
+
+function CardLayout() {
+  return (
+    <main className="grid min-h-svh place-items-center bg-stone-50 p-6 text-center text-stone-950 dark:bg-stone-950 dark:text-stone-50">
+      <div className="w-full max-w-lg rounded-3xl border border-stone-200 bg-white px-6 py-14 sm:px-12 dark:border-stone-800 dark:bg-stone-900">
+        <Gift aria-hidden="true" className="mx-auto mb-6 size-10 text-emerald-700 dark:text-emerald-400" strokeWidth={1.5} />
+        <Outlet />
+      </div>
+    </main>
+  )
+}
 
 export function App() {
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="text-muted-foreground font-mono text-xs">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route element={<CardLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="*" element={<HomePage />} />
+          <Route path="/draw" element={<DrawPage />} />
+          <Route path="/wishlist" element={<WishListPage />} />
+          <Route path="/socials" element={<SocialsPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   )
 }

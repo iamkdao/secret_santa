@@ -74,6 +74,37 @@ test("routes deny private reads and cross-origin writes", async () => {
   }
 })
 
+test("guests can register a participant and wishlist without granting admin access", async t => {
+  const users: unknown[] = []
+  const wishlists: unknown[] = []
+  const db = {
+    write: async (operation: (session: ClientSession) => Promise<unknown>) => operation({} as ClientSession),
+    users: { insertOne: async (user: unknown) => users.push(user) },
+    wishlists: { insertOne: async (wishlist: unknown) => wishlists.push(wishlist) },
+  } as unknown as Store
+  const server = createServer(handler(db)).listen(0, "127.0.0.1")
+  t.after(() => { server.close() })
+  await once(server, "listening")
+  const address = server.address()
+  assert.ok(address && typeof address !== "string")
+  const response = await fetch(`http://127.0.0.1:${address.port}/api/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: "New Participant", username: "new-user", dob: "2000-01-01",
+      password: "example-password", budgetCents: 2500, isAdmin: true,
+    }),
+  })
+  assert.equal(response.status, 201)
+  const user = await response.json()
+  assert.deepEqual(user, { id: user.id, name: "New Participant", username: "new-user", isAdmin: false })
+  assert.equal(users.length, 1)
+  const stored = users[0] as { _id: ObjectId; isAdmin: boolean; passwordHash: string }
+  assert.equal(stored.isAdmin, false)
+  assert.equal(await verifyPassword("example-password", stored.passwordHash), true)
+  assert.deepEqual(wishlists, [{ userId: stored._id, budgetCents: 2500 }])
+})
+
 test("login issues a JWT cookie and protected routes verify it against the current user", async t => {
   const previousSecret = process.env.JWT_SECRET
   const key = randomBytes(32)
